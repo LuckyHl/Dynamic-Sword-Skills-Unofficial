@@ -101,6 +101,10 @@ from server to client:
   player is back on the ground. Every mouse and keyboard input was swallowed until the
   player landed. The skill can no longer be started while flying, and any active state is
   cleared as soon as the player begins to fly.
+- **Leaping Blow reporting "cannot be used" while it actually succeeded** — the skill had two
+  activation paths (the attack key and the automatic jump-only trigger), so a single leap sent
+  two activation packets; the server rejected the second one and printed a failure message even
+  though the skill had already gone off. One leap now sends exactly one packet.
 - The auto-target toggle ported from the 2017 release did not save its setting; it now
   persists across restarts.
 - Removed a dead VersionChecker link.

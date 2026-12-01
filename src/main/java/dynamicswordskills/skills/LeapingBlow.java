@@ -60,6 +60,9 @@ public class LeapingBlow extends SkillActive
 	/** Set to true when activated; set to false upon landing */
 	private boolean isActive = false;
 
+	/** Ticks during which another activation packet is suppressed, so one leap sends only one */
+	private int activationCooldown;
+
 	public LeapingBlow(String translationKey) {
 		super(translationKey);
 	}
@@ -123,13 +126,13 @@ public class LeapingBlow extends SkillActive
 
 	@Override
 	public boolean canUse(EntityPlayer player) {
-		return super.canUse(player) && !player.capabilities.isFlying && !isActive() && PlayerUtils.isSwordOrProvider(player.getHeldItem(), this) && !TargetUtils.isInLiquid(player);
+		return super.canUse(player) && !isActive() && PlayerUtils.isSwordOrProvider(player.getHeldItem(), this) && !TargetUtils.isInLiquid(player);
 	}
 
 	@Override
 	@SideOnly(Side.CLIENT)
 	public boolean canExecute(EntityPlayer player) {
-		return ticksTilFail > 0 && !player.onGround && canUse(player);
+		return ticksTilFail > 0 && !player.onGround && !player.capabilities.isFlying && canUse(player);
 	}
 
 	@Override
@@ -149,10 +152,16 @@ public class LeapingBlow extends SkillActive
 				ticksTilFail = 10;
 				return true;
 			}
-		} else if (canExecute(player) && activate(player)) {
-			KeyBinding.setKeyBindState(mc.gameSettings.keyBindUseItem.getKeyCode(), false);
-			DSSCombatEvents.setPlayerAttackTime(player); // prevent left-click spam
-			return true;
+		} else if (canExecute(player)) {
+			if (activationCooldown > 0) {
+				return true;
+			}
+			if (activate(player)) {
+				KeyBinding.setKeyBindState(mc.gameSettings.keyBindUseItem.getKeyCode(), false);
+				DSSCombatEvents.setPlayerAttackTime(player); // prevent left-click spam
+				activationCooldown = 5;
+				return true;
+			}
 		}
 		return false;
 	}
@@ -174,6 +183,9 @@ public class LeapingBlow extends SkillActive
 	public void onUpdate(EntityPlayer player) {
 		// Handle on client because onGround is always true on the server
 		if (player.worldObj.isRemote) {
+			if (activationCooldown > 0) {
+				--activationCooldown;
+			}
 			if (player.capabilities.isFlying) {
 				// Flying (creative or otherwise) can never satisfy onGround, so an active
 				// skill would lock out all mouse/keyboard input until the player lands
@@ -187,7 +199,8 @@ public class LeapingBlow extends SkillActive
 			}
 			// Fire on the jump alone when configured to, instead of waiting for the attack key,
 			// which is how the original 1.7.10 release behaved
-			if (Config.canLeapingBlowWithoutAttack() && !isActive() && canExecute(player) && activate(player)) {
+			if (Config.canLeapingBlowWithoutAttack() && !isActive() && activationCooldown == 0 && canExecute(player) && activate(player)) {
+				activationCooldown = 5;
 				Minecraft mc = Minecraft.getMinecraft();
 				KeyBinding.setKeyBindState(mc.gameSettings.keyBindUseItem.getKeyCode(), false);
 				DSSCombatEvents.setPlayerAttackTime(player); // prevent left-click spam
