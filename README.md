@@ -36,7 +36,7 @@ CurseForge page: https://www.curseforge.com/minecraft/mc-mods/dynamic-sword-skil
 
 ## Modifications
 
-**Date of modification: 2026-09-29** *(the "relevant date" required by GPLv3 §5(a))*
+**Date of modification: 2026-12-01** *(the "relevant date" required by GPLv3 §5(a))*
 
 Everything that differs from the upstream source is listed below. **Entries marked
 (default on) change gameplay as soon as the mod is installed**; the rest are off by
@@ -89,6 +89,11 @@ from server to client:
 - **Skills becoming unusable after a dimension change** — key binding state was lost.
 - **Skills becoming unusable after returning from the End** — player skill data was bound
   to an entity that had been removed.
+- **Leaping Blow locking out all input while flying** — starting the skill and then entering
+  creative flight left it permanently active, because the skill only deactivates once the
+  player is back on the ground. Every mouse and keyboard input was swallowed until the
+  player landed. The skill can no longer be started while flying, and any active state is
+  cleared as soon as the player begins to fly.
 - The auto-target toggle ported from the 2017 release did not save its setting; it now
   persists across restarts.
 - Removed a dead VersionChecker link.

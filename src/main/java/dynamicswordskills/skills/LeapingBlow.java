@@ -123,7 +123,7 @@ public class LeapingBlow extends SkillActive
 
 	@Override
 	public boolean canUse(EntityPlayer player) {
-		return super.canUse(player) && !isActive() && PlayerUtils.isSwordOrProvider(player.getHeldItem(), this) && !TargetUtils.isInLiquid(player);
+		return super.canUse(player) && !player.capabilities.isFlying && !isActive() && PlayerUtils.isSwordOrProvider(player.getHeldItem(), this) && !TargetUtils.isInLiquid(player);
 	}
 
 	@Override
@@ -174,6 +174,17 @@ public class LeapingBlow extends SkillActive
 	public void onUpdate(EntityPlayer player) {
 		// Handle on client because onGround is always true on the server
 		if (player.worldObj.isRemote) {
+			if (player.capabilities.isFlying) {
+				// Flying (creative or otherwise) can never satisfy onGround, so an active
+				// skill would lock out all mouse/keyboard input until the player lands
+				if (ticksTilFail > 0) {
+					ticksTilFail = 0;
+				}
+				if (isActive()) {
+					deactivate(player);
+				}
+				return;
+			}
 			// Fire on the jump alone when configured to, instead of waiting for the attack key,
 			// which is how the original 1.7.10 release behaved
 			if (Config.canLeapingBlowWithoutAttack() && !isActive() && canExecute(player) && activate(player)) {
