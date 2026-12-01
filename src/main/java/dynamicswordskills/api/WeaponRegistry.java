@@ -17,9 +17,13 @@
 
 package dynamicswordskills.api;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
+import cpw.mods.fml.common.Loader;
+import cpw.mods.fml.common.ModContainer;
 import cpw.mods.fml.common.event.FMLInterModComms;
 import cpw.mods.fml.common.registry.GameRegistry;
 import dynamicswordskills.DynamicSwordSkills;
@@ -122,9 +126,21 @@ public class WeaponRegistry
 	}
 
 	private void processArray(String[] names, String origin, boolean isSword, boolean register) {
+		List<String> missingMods = null;
 		for (String s : names) {
 			String[] parts = parseString(s);
 			if (parts != null) {
+				if (!isModLoaded(parts[0])) {
+					// Entries for mods that are not installed are expected to be missing, so
+					// they are collected and reported once instead of one warning per item
+					if (missingMods == null) {
+						missingMods = new ArrayList<String>();
+					}
+					if (!missingMods.contains(parts[0])) {
+						missingMods.add(parts[0]);
+					}
+					continue;
+				}
 				Item item = GameRegistry.findItem(parts[0], parts[1]);
 				if (item == null) {
 					DynamicSwordSkills.logger.warn(String.format("[WeaponRegistry] [%s] %s:%s could not be found - the mod may not be installed, or you may have typed it incorrectly", origin, parts[0], parts[1]));
@@ -141,6 +157,22 @@ public class WeaponRegistry
 				}
 			}
 		}
+		if (register && missingMods != null) {
+			DynamicSwordSkills.logger.info(String.format("[WeaponRegistry] [%s] skipped entries for mods that are not installed: %s", origin, missingMods));
+		}
+	}
+
+	/**
+	 * Case-insensitive check for a loaded mod id, since config entries are written in
+	 * lowercase while some mods register their id with capitals (e.g. "Battlegear2").
+	 */
+	private static boolean isModLoaded(String modId) {
+		for (ModContainer mod : Loader.instance().getModList()) {
+			if (mod.getModId().equalsIgnoreCase(modId)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
