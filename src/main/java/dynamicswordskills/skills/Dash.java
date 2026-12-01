@@ -28,6 +28,7 @@ import dynamicswordskills.network.server.DashImpactPacket;
 import dynamicswordskills.ref.Config;
 import dynamicswordskills.ref.ModInfo;
 import dynamicswordskills.util.PlayerUtils;
+import dynamicswordskills.util.InfinitySwordHelper;
 import dynamicswordskills.util.TargetUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.KeyBinding;
@@ -382,6 +383,7 @@ public class Dash extends SkillActive
 				impactTime = 5; // time player will be immune to damage from the target entity
 				target.attackEntityFrom(DamageSource.causePlayerDamage(player), dmg);
 				if (target instanceof EntityLivingBase) {
+					InfinitySwordHelper.killIfInfinity(player, (EntityLivingBase) target);
 					float db = 0.15F * (float)(distance - getMinDistance());
 					float k = (float)sf * Math.min(db + getKnockback(), 3.0F);
 					TargetUtils.knockTargetBack((EntityLivingBase) target, player, 0.5F * k);

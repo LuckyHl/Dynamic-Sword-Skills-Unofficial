@@ -24,6 +24,7 @@ import org.apache.commons.lang3.ArrayUtils;
 
 import dynamicswordskills.ref.ModInfo;
 import dynamicswordskills.util.DamageUtils;
+import dynamicswordskills.util.InfinitySwordHelper;
 import dynamicswordskills.util.PlayerUtils;
 import dynamicswordskills.util.TargetUtils;
 import net.minecraft.block.Block;
@@ -125,6 +126,7 @@ public class EntityLeapingBlow extends EntityThrowable
 					if (target.attackEntityFrom(DamageUtils.causeIndirectSwordDamage(this, getThrower()), d)) {
 						target.addPotionEffect(new PotionEffect(Potion.weakness.id, getPotionDuration()));
 					}
+					InfinitySwordHelper.killIfInfinity(getThrower(), target);
 				}
 			}
 		}
@@ -157,6 +159,7 @@ public class EntityLeapingBlow extends EntityThrowable
 							((EntityLivingBase) entity).addPotionEffect(new PotionEffect(Potion.weakness.id, 60));
 						}
 					}
+					InfinitySwordHelper.killIfInfinity(getThrower(), (EntityLivingBase) entity);
 				}
 			} else {
 				Block block = worldObj.getBlock(mop.blockX, mop.blockY, mop.blockZ);

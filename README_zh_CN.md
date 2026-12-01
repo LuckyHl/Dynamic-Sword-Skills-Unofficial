@@ -66,6 +66,12 @@ CurseForge 页面：https://www.curseforge.com/minecraft/mc-mods/dynamic-sword-s
 | `V` | 切换连击 HUD 显示 |
 | `~` | 切换自动锁定（潜行时为切换"是否锁定玩家"）|
 
+**模组联动**（可选，运行时按类名解析）
+
+- **Avaritia** —— 手持寰宇支配之剑时，跳劈、突刺、剑气也能一击必杀目标，与普通近战一致。
+  装了 Avaritia Expanded 时走它的秒杀路径，否则走 Avaritia 自带的 `hitEntity`。
+  两种情况都不存在硬依赖。
+
 ### 修复
 
 - **破甲** —— 格挡（按住右键）时按攻击键，技能无法释放。

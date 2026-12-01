@@ -26,6 +26,7 @@ import dynamicswordskills.ref.ModInfo;
 import dynamicswordskills.skills.Skills;
 import dynamicswordskills.skills.SwordBeam;
 import dynamicswordskills.util.DamageUtils;
+import dynamicswordskills.util.InfinitySwordHelper;
 import dynamicswordskills.util.PlayerUtils;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
@@ -220,6 +221,9 @@ public class EntitySwordBeam extends EntityThrowable
 					}
 					if (entity.attackEntityFrom(DamageUtils.causeIndirectComboDamage(this, player).setProjectile(), damage)) {
 						PlayerUtils.playSoundAtEntity(worldObj, entity, ModInfo.SOUND_HURT_FLESH, 0.4F, 0.5F);
+					}
+					if (entity instanceof EntityLivingBase) {
+						InfinitySwordHelper.killIfInfinity(player, (EntityLivingBase) entity);
 					}
 					damage *= 0.8F;
 				}

@@ -77,6 +77,13 @@ from server to client:
 | `V` | Toggle the combo HUD |
 | `~` | Toggle auto-target (while sneaking, toggles targeting players instead) |
 
+**Mod integration** (optional, resolved by class name at runtime)
+
+- **Avaritia** — Leaping Blow, Dash and Sword Beam now one-shot their targets while the
+  player holds the Infinity Sword, matching what a plain melee hit already did. The kill
+  goes through Avaritia Expanded's path when that mod is installed, otherwise through
+  Avaritia's own `hitEntity`. There is no hard dependency in either case.
+
 ### Fixed
 
 - **Armor Break** — the skill failed to activate when attacking while blocking (holding
